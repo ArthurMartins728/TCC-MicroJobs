@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>MicroJobs - Conectando profissionais e pequenos negócios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 7H5"/></symbol>
+<symbol id="i-food" viewBox="0 0 24 24"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.7a1 1 0 0 0-.2-.6l-3.5-4.4a1 1 0 0 0-.8-.3H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 12 12M20 4 8.1 15.9M14.8 14.8 20 20"/></symbol>
+<symbol id="i-hat" viewBox="0 0 24 24"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1zM10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5M4 15v-3a6 6 0 0 1 6-6M14 6a6 6 0 0 1 6 6v3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+</defs></svg>
+
+  <!-- BARRA DE NAVEGAÇÃO -->
+  <nav class="navbar">
+    <div class="logo">Micro<span>Jobs</span></div>
+    
+    <div class="nav-links">
+      <a href="vagas.html" class="btn-text">Ver vagas</a>
+      <span class="user-badge" id="userBadge"></span>
+      <a href="login.html" class="btn-outline" id="btnLoginSair">Entrar</a>
+    </div>
+  </nav>
+
+  <!-- SEÇÃO HERO (BUSCA PRINCIPAL) -->
+  <section class="hero">
+    <h1>Conectando <em>profissionais</em><br>e pequenos negócios.</h1>
+    <p>Escolha como você quer usar o MicroJobs.</p>
+
+    <div class="opcoes">
+      <article class="opcao">
+        <svg class="ic"><use href="#i-user"/></svg>
+        <h2>Sou Profissional</h2>
+        <p>Encontre vagas perto de você e fale direto com quem contrata.</p>
+        <a class="btn-primary" href="cadastro.html?perfil=profissional">Criar conta grátis</a>
+      </article>
+      <article class="opcao">
+        <svg class="ic"><use href="#i-building"/></svg>
+        <h2>Sou Contratante</h2>
+        <p>Publique sua vaga e receba candidatos da sua região, com ou sem CNPJ.</p>
+        <a class="btn-outline" href="cadastro.html?perfil=empresa">Publicar uma vaga</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- CATEGORIAS -->
+  <section class="container categories">
+    <h2>Explore por área</h2>
+    <p class="subtitle">Encontre vagas organizadas pelos principais setores do mercado</p>
+    
+    <div class="category-grid">
+      <div class="cat-card" onclick="location.href='vagas.html?categoria=Tecnologia'"><svg class="ic"><use href="#i-laptop"/></svg> <strong>Tecnologia</strong></div>
+      <div class="cat-card" onclick="location.href='vagas.html?categoria=Varejo%20e%20Vendas'"><svg class="ic"><use href="#i-cart"/></svg> <strong>Varejo</strong></div>
+      <div class="cat-card" onclick="location.href='vagas.html?categoria=Alimenta%C3%A7%C3%A3o'"><svg class="ic"><use href="#i-food"/></svg> <strong>Alimentação</strong></div>
+      <div class="cat-card" onclick="location.href='vagas.html?categoria=Sa%C3%BAde'"><svg class="ic"><use href="#i-heart"/></svg> <strong>Saúde</strong></div>
+      <div class="cat-card" onclick="location.href='vagas.html?categoria=Log%C3%ADstica%20e%20Transporte'"><svg class="ic"><use href="#i-truck"/></svg> <strong>Logística</strong></div>
+      <div class="cat-card" onclick="location.href='vagas.html?categoria=Beleza%20e%20Est%C3%A9tica'"><svg class="ic"><use href="#i-scissors"/></svg> <strong>Beleza</strong></div>
+      <div class="cat-card" onclick="location.href='vagas.html?categoria=Constru%C3%A7%C3%A3o'"><svg class="ic"><use href="#i-hat"/></svg> <strong>Construção</strong></div>
+      <div class="cat-card" onclick="location.href='vagas.html?categoria=Educa%C3%A7%C3%A3o'"><svg class="ic"><use href="#i-book"/></svg> <strong>Educação</strong></div>
+    </div>
+  </section>
+
+  <!-- LISTA DE VAGAS EM DESTAQUE -->
+  <section class="container jobs">
+    <div class="section-header">
+      <div>
+        <h2>Vagas em destaque</h2>
+        <p class="subtitle">As oportunidades mais recentes cadastradas pelas empresas</p>
+      </div>
+      <a href="vagas.html" class="btn-outline">Ver todas →</a>
+    </div>
+
+    <div class="jobs-grid" id="homeJobsList">
+      <!-- Vagas renderizadas dinamicamente via JS -->
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer>
+    <div class="container footer-content">
+      <div>
+        <div class="logo light">Micro<span>Jobs</span></div>
+        <p>A plataforma de empregos direta para micro e pequenas empresas brasileiras.</p>
+      </div>
+      <p><a href="termos.html">Termos de Uso</a> · <a href="privacidade.html">Política de Privacidade</a><br>© 2026 MicroJobs</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

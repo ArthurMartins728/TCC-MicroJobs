@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Vagas — MicroJobs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="logo" href="index.html">Micro<span>Jobs</span></a>
+    <div class="nav-links">
+      <span class="user-badge" id="userBadge"></span>
+      <a href="login.html" class="btn-outline" id="btnLoginSair">Entrar</a>
+    </div>
+  </nav>
+  <main class="container">
+    <h2>Vagas abertas</h2>
+    <p class="subtitle" id="vagasResumo">Carregando...</p>
+    <div class="filtros-vagas">
+      <input id="buscaCargo" placeholder="Cargo ou palavra-chave" onkeydown="if(event.key==='Enter')buscarVagasPublicas()">
+      <input id="buscaLocal" placeholder="Cidade" onkeydown="if(event.key==='Enter')buscarVagasPublicas()">
+      <select id="buscaCategoria" onchange="buscarVagasPublicas()"><option value="">Todas as áreas</option><option>Administrativo</option><option>Alimentação</option><option>Varejo e Vendas</option><option>Saúde</option><option>Tecnologia</option><option>Logística e Transporte</option><option>Beleza e Estética</option><option>Construção</option><option>Educação</option><option>Outros</option></select>
+      <button class="btn-search" onclick="buscarVagasPublicas()">Buscar</button>
+    </div>
+    <div class="jobs-grid" id="publicJobsList"></div>
+  </main>
+  <footer>
+    <div class="container footer-content">
+      <div><div class="logo light">Micro<span>Jobs</span></div><p>Vagas diretas em micro e pequenos negócios.</p></div>
+      <p><a href="termos.html">Termos de Uso</a> · <a href="privacidade.html">Política de Privacidade</a><br>© 2026 MicroJobs</p>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

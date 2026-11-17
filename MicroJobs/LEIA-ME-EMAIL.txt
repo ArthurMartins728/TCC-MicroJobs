@@ -1,0 +1,24 @@
+CONFIRMAÇÃO DE E-MAIL
+=====================
+
+1. Importe o MicroJobs.sql no phpMyAdmin (contas antigas continuam liberadas).
+2. Teste no XAMPP: deixe modo_dev => true em email-config.php. Nenhum e-mail real sai: o link aparece na tela
+   e também fica em storage/emails.log.
+3. E-mail de verdade:
+   a) Baixe o PHPMailer (github.com/PHPMailer/PHPMailer, pasta src) e copie para api/PHPMailer/src/
+      os arquivos Exception.php, PHPMailer.php e SMTP.php.
+   b) Em email-config.php coloque modo_dev => false e preencha o SMTP.
+      - Brevo (recomendado): smtp_host smtp-relay.brevo.com, porta 587, usuário e chave SMTP do painel do Brevo.
+        O remetente deve ser um e-mail do SEU domínio, com SPF/DKIM configurados no DNS.
+      - Gmail (só para testes): ative a verificação em duas etapas e crie uma "Senha de app" (não use a senha normal).
+        O remetente deve ser o mesmo e-mail do Gmail. Limite de ~500 e-mails por dia.
+4. Em produção, defina base_url (https://seusite.com.br), deixe modo_dev => false e mostrar_erro_envio => false.
+
+SE O E-MAIL NÃO CHEGAR
+- A tela de confirmação mostra o motivo real da falha (enquanto mostrar_erro_envio => true).
+- Os erros também ficam gravados em storage/erros-email.log.
+- Olhe a caixa de Spam e Promoções.
+
+VALIDAÇÃO NO CADASTRO
+- Com validar_dominio => true, o cadastro recusa e-mails descartáveis (mailinator etc.) e domínios que não
+  recebem e-mail (sem registro MX/A). Se o servidor estiver sem internet, essa checagem é ignorada.

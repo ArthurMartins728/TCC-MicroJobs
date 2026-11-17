@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Painel do Profissional - MicroJobs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo"><a href="index.html" style="text-decoration:none; color:inherit;">Micro<span>Jobs</span></a></div>
+    <div class="nav-auth">
+      <span class="user-badge">👤 <strong id="profNomeBadge">Perfil Profissional</strong></span>
+      <button onclick="abrirModalLogout()" class="btn-outline">Sair</button>
+    </div>
+  </header>
+
+  <div class="container dashboard-layout">
+    <aside class="sidebar">
+      <h3>Área do Candidato</h3>
+      <ul>
+        <li><a href="#" class="active" id="menuBuscarVagas" onclick="switchProfView('vagas')">🔍 Buscar Vagas</a></li>
+        <li><a href="#" id="menuMinhasCandidaturas" onclick="switchProfView('candidaturas')">📌 Minhas Candidaturas</a></li>
+        <li><a href="#" id="menuPerfilProf" onclick="switchProfView('perfil')">👤 Meu Perfil</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div id="viewBuscarVagas" class="dash-section">
+        <h2>Buscar Oportunidades</h2>
+        <p class="subtitle">Candidate-se diretamente às vagas da sua região sem complicações.</p>
+        
+        <div class="search-box inner-search" style="margin: 20px 0;">
+          <input type="text" id="profSearchCargo" placeholder="Filtrar por cargo ou empresa...">
+          <input type="text" id="profSearchLocal" placeholder="Filtrar por cidade...">
+          <button class="btn-search" onclick="filtrarVagasProfissional()">Filtrar</button>
+        </div>
+
+        <div class="jobs-grid single-col" id="profJobsList"></div>
+      </div>
+
+      <div id="viewCandidaturas" class="dash-section hidden">
+        <h2>Minhas Candidaturas</h2>
+        <p class="subtitle">Acompanhe as vagas onde enviou o seu interesse.</p>
+        <div id="profCandidaturasList" style="margin-top:20px;"></div>
+      </div>
+
+      <div id="viewPerfilProf" class="dash-section hidden">
+        <h2>Meu Perfil Profissional</h2>
+        <p class="subtitle">Mantenha seus dados e currículo atualizados para as empresas.</p>
+        
+        <p id="perfilMensagem" class="form-message hidden"></p>
+        <form class="form-auth form-grid" id="formPerfilProfissional" style="margin-top:20px;" onsubmit="salvarPerfil(event)">
+          <div class="form-group full-span profile-photo-uploader">
+            <img id="profAvatar" src="https://via.placeholder.com/100" class="avatar-preview" alt="Foto Perfil">
+            <div>
+              <label>Foto de Perfil</label>
+              <input type="file" accept="image/*" onchange="previewFoto(this, 'profAvatar')">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Nome Completo</label>
+            <input type="text" name="nome_completo" placeholder="Ex: Digite seu nome completo" required>
+          </div>
+          <div class="form-group">
+            <label>Área de Atuação</label>
+            <input type="text" name="area_atuacao" placeholder="Ex: Atendimento / Vendas / TI" required>
+          </div>
+          <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="emailInput" placeholder="Ex: seuemail@dominio.com" readonly>
+          </div>
+          <div class="form-group">
+            <label>Telefone / WhatsApp</label>
+            <input type="text" name="telefone" placeholder="Ex: (11) 99999-9999" required>
+          </div>
+
+          <div class="form-group">
+            <label>CEP <span id="cepLoading" class="api-status"></span></label>
+            <input type="text" name="cep" id="cepInput" placeholder="Ex: 00000-000" onblur="consultarCEP()" required>
+          </div>
+          <div class="form-group">
+            <label>Rua / Logradouro</label>
+            <input type="text" name="rua" id="ruaInput" placeholder="Ex: Rua / Avenida">
+          </div>
+          <div class="form-group">
+            <label>Bairro</label>
+            <input type="text" name="bairro" id="bairroInput" placeholder="Ex: Nome do Bairro">
+          </div>
+          <div class="form-group">
+            <label>Cidade</label>
+            <input type="text" name="cidade" id="cidadeInput" placeholder="Ex: São Paulo" required>
+          </div>
+          <div class="form-group">
+            <label>Estado (UF)</label>
+            <input type="text" name="uf" id="ufInput" placeholder="UF" maxlength="2" required>
+          </div>
+
+          <div class="form-group full-span">
+            <label>Resumo / Experiência</label>
+            <textarea name="resumo" rows="4" placeholder="Descreva brevemente suas principais experiências profissionais..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Escolaridade</label>
+            <select name="escolaridade">
+              <option value="">Selecione</option>
+              <option>Ensino fundamental</option>
+              <option>Ensino médio incompleto</option>
+              <option>Ensino médio completo</option>
+              <option>Técnico</option>
+              <option>Superior incompleto</option>
+              <option>Superior completo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Disponibilidade</label>
+            <input type="text" name="disponibilidade" maxlength="100" placeholder="Ex: Manhã e tarde, fins de semana">
+          </div>
+          <div class="form-group full-span">
+            <label>Experiências e cursos</label>
+            <textarea name="experiencias" rows="4" placeholder="Onde trabalhou, por quanto tempo e o que fazia. Cursos que fez."></textarea>
+          </div>
+
+          <div class="form-group full-span upload-box">
+            <div>
+              <strong>Currículo em PDF (opcional)</strong>
+              <small id="cvStatus" style="display:block; color:#64748b;">Nenhum arquivo enviado. PDF de até 2 MB.</small>
+              <small style="display:block; color:#64748b;">Sem PDF? Tudo bem: o contratante vê o perfil que você preencheu acima.</small>
+            </div>
+            <div>
+              <input type="file" id="editCvInput" accept="application/pdf,.pdf" style="display:none;" onchange="enviarCurriculo(this)">
+              <button type="button" class="btn-outline" onclick="document.getElementById('editCvInput').click()">Enviar PDF</button>
+              <button type="button" class="btn-text hidden" id="btnRemoverCv" onclick="removerCurriculo()">Remover</button>
+            </div>
+          </div>
+
+          <div class="form-group full-span">
+            <button type="submit" class="btn-primary">Salvar Alterações do Perfil</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <div id="modalLogout" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Deseja realmente sair?</h3>
+      <p>Sua sessão será encerrada.</p>
+      <div class="modal-actions">
+        <button onclick="fecharModalLogout()" class="btn-outline">Cancelar</button>
+        <button onclick="confirmarLogout()" class="btn-primary">Sim, Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

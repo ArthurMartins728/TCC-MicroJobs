@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Painel da Empresa - MicroJobs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo"><a href="index.html" style="text-decoration:none; color:inherit;">Micro<span>Jobs</span></a></div>
+    <div class="nav-auth">
+      <span class="user-badge">🏢 <strong id="empNomeBadge">Perfil Empresa</strong></span>
+      <button onclick="abrirModalLogout()" class="btn-outline">Sair</button>
+    </div>
+  </header>
+
+  <div class="container dashboard-layout">
+    <aside class="sidebar">
+      <h3>Painel do Recrutador</h3>
+      <ul>
+        <li><a href="#" class="active" id="menuPublicarVaga" onclick="switchEmpView('publicar')">➕ Publicar Nova Vaga</a></li>
+        <li><a href="#" id="menuMinhasVagas" onclick="switchEmpView('vagas')">📋 Vagas Publicadas</a></li>
+        <li><a href="#" id="menuCandidatos" onclick="switchEmpView('candidatos')">👥 Candidatos Inscritos</a></li>
+        <li><a href="#" id="menuPerfilEmp" onclick="switchEmpView('perfil')">🏢 Meu Perfil</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div id="viewPublicarVaga" class="dash-section">
+        <h2>Publicar Nova Vaga</h2>
+        <p class="subtitle">Preencha o formulário abaixo para abrir um processo seletivo.</p>
+        <form class="form-auth" style="margin-top:20px;" onsubmit="publicarNovaVaga(event)">
+          <div class="form-grid">
+            <h3 class="form-section-title full-span">Sobre a vaga</h3>
+            <div class="form-group full-span"><label>Título do Cargo *</label>
+              <input type="text" id="vagaTitulo" placeholder="Ex: Auxiliar Administrativo" required></div>
+            <div class="form-group"><label>Área *</label>
+              <select id="vagaCategoria"><option>Administrativo</option><option>Alimentação</option><option>Varejo e Vendas</option><option>Saúde</option><option>Tecnologia</option><option>Logística e Transporte</option><option>Beleza e Estética</option><option>Construção</option><option>Educação</option><option>Outros</option></select></div>
+            <div class="form-group"><label>Tipo de contrato *</label>
+              <select id="vagaContrato"><option>CLT</option><option>PJ</option><option>Estágio</option><option>Temporário</option><option>Meio período</option><option>Freelancer</option></select></div>
+            <div class="form-group"><label>Modalidade *</label>
+              <select id="vagaModalidade" onchange="alternarEnderecoVaga()"><option>Presencial</option><option>Híbrido</option><option>Remoto</option></select></div>
+            <div class="form-group"><label>Nº de vagas</label>
+              <input type="number" id="vagaQuantidade" min="1" max="999" value="1"></div>
+            <div class="form-group"><label>Faixa salarial</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="text" id="vagaSalarioDe" data-dinheiro inputmode="numeric" autocomplete="off" placeholder="De R$ 0,00" aria-label="Salário a partir de">
+                <span>a</span>
+                <input type="text" id="vagaSalarioAte" data-dinheiro inputmode="numeric" autocomplete="off" placeholder="Até R$ 0,00" aria-label="Salário até (opcional)">
+              </div>
+              <small>Só digite os números: o R$ e os centavos entram sozinhos. Deixe vazio para "A combinar".</small></div>
+            <div class="form-group"><label>Jornada / horário</label>
+              <input type="text" id="vagaJornada" placeholder="Ex: Seg a Sex, 8h às 17h"></div>
+
+            <div id="blocoEnderecoVaga" class="full-span form-grid" style="margin-top:0">
+              <h3 class="form-section-title full-span">Onde será o trabalho</h3>
+              <div class="form-group"><label>CEP <span id="vagaCepStatus" class="api-status"></span></label>
+                <input type="text" id="vagaCep" inputmode="numeric" maxlength="9" placeholder="00000-000" onblur="buscarCepVaga()"></div>
+              <div class="form-group"><label>Rua</label><input type="text" id="vagaRua"></div>
+              <div class="form-group"><label>Número</label><input type="text" id="vagaNumero"></div>
+              <div class="form-group"><label>Bairro</label><input type="text" id="vagaBairro"></div>
+              <div class="form-group"><label>Cidade *</label><input type="text" id="vagaCidade" required></div>
+              <div class="form-group"><label>UF *</label><input type="text" id="vagaUf" maxlength="2" placeholder="SP" required></div>
+            </div>
+
+            <h3 class="form-section-title full-span">Prazo e contato</h3>
+            <div class="form-group"><label>Prazo de inscrição</label>
+              <input type="date" id="vagaPrazo"></div>
+            <div class="form-group"><label>WhatsApp para contato</label>
+              <input type="tel" id="vagaWhatsapp" maxlength="16" placeholder="(11) 91234-5678" oninput="this.value=this.value.replace(/[^\d()\s-]/g,'')"></div>
+            <p class="subtitle full-span" style="margin:-6px 0 0">Opcionais. O WhatsApp só aparece para profissionais logados, e a vaga sai da lista sozinha depois do prazo.</p>
+
+            <h3 class="form-section-title full-span">Detalhes</h3>
+            <div class="form-group full-span"><label>Descrição das atividades *</label>
+              <textarea id="vagaDescricao" rows="4" placeholder="O que a pessoa vai fazer no dia a dia?" required></textarea></div>
+            <div class="form-group full-span"><label>Requisitos</label>
+              <textarea id="vagaRequisitos" rows="3" placeholder="Experiência, escolaridade, cursos..."></textarea></div>
+            <div class="form-group full-span"><label>Benefícios</label>
+              <textarea id="vagaBeneficios" rows="2" placeholder="Vale-transporte, refeição, comissão..."></textarea></div>
+          </div>
+          <button type="submit" class="btn-primary">Publicar Vaga Agora ✓</button>
+        </form>
+      </div>
+
+      <div id="viewMinhasVagas" class="dash-section hidden">
+        <h2>Vagas Publicadas pela Empresa</h2>
+        <div id="empresaJobsList" class="jobs-grid single-col" style="margin-top:20px;"></div>
+      </div>
+
+      <div id="viewCandidatos" class="dash-section hidden">
+        <h2>Candidatos Inscritos</h2>
+        <div id="empCandidatosList" style="margin-top:20px;"></div>
+      </div>
+
+      <div id="viewPerfilEmp" class="dash-section hidden">
+        <h2>Perfil da Empresa</h2>
+        <p class="subtitle">Edite as informações da empresa que ficam visíveis para os candidatos.</p>
+        
+        <p id="perfilMensagem" class="form-message hidden"></p>
+        <form class="form-auth form-grid" id="formPerfilEmpresa" style="margin-top:20px;" onsubmit="salvarPerfil(event)">
+          <div class="form-group full-span profile-photo-uploader">
+            <img id="empLogo" src="https://via.placeholder.com/100?text=LOGO" class="avatar-preview" alt="Logo Empresa">
+            <div>
+              <label>Logotipo da Empresa</label>
+              <input type="file" accept="image/*" onchange="previewFoto(this, 'empLogo')">
+            </div>
+          </div>
+
+          <div id="blocoCnpjPerfil" style="display:contents">
+          <div class="form-group">
+            <label>CNPJ <span id="cnpjLoading" class="api-status"></span></label>
+            <input type="text" name="cnpj" id="cnpjInput" placeholder="00.000.000/0001-00" onblur="consultarCNPJ()" readonly>
+          </div>
+          <div class="form-group">
+            <label>Razão Social</label>
+            <input type="text" name="razao_social" id="razaoSocialInput" placeholder="Ex: Nome Jurídico da Empresa" required>
+          </div>
+          </div>
+          <div class="form-group">
+            <label>Nome Fantasia</label>
+            <input type="text" name="nome_fantasia" id="nomeFantasiaInput" placeholder="Ex: Nome Comercial" required>
+          </div>
+          <div class="form-group">
+            <label>Segmento</label>
+            <input type="text" name="segmento" placeholder="Ex: Varejo / Comércio / Tecnologia" required>
+          </div>
+          <div class="form-group">
+            <label>Telefone / WhatsApp Comercial</label>
+            <input type="text" name="telefone" placeholder="(11) 3333-4444" required>
+          </div>
+          <div class="form-group">
+            <label>E-mail Corporativo</label>
+            <input type="email" id="emailInput" placeholder="contato@empresa.com" readonly>
+          </div>
+
+          <div class="form-group">
+            <label>CEP <span id="cepLoading" class="api-status"></span></label>
+            <input type="text" name="cep" id="cepInput" placeholder="00000-000" onblur="consultarCEP()" required>
+          </div>
+          <div class="form-group">
+            <label>Rua / Logradouro</label>
+            <input type="text" name="rua" id="ruaInput" placeholder="Ex: Rua / Avenida Comercial">
+          </div>
+          <div class="form-group">
+            <label>Bairro</label>
+            <input type="text" name="bairro" id="bairroInput" placeholder="Ex: Centro">
+          </div>
+          <div class="form-group">
+            <label>Cidade</label>
+            <input type="text" name="cidade" id="cidadeInput" placeholder="Ex: São Paulo" required>
+          </div>
+          <div class="form-group">
+            <label>Estado (UF)</label>
+            <input type="text" name="uf" id="ufInput" placeholder="UF" maxlength="2" required>
+          </div>
+
+          <div class="form-group full-span">
+            <label>Descrição da Empresa & Cultura</label>
+            <textarea name="descricao_cultura" rows="4" placeholder="Descreva a história e a cultura da sua empresa para os candidatos..."></textarea>
+          </div>
+
+          <div class="form-group full-span">
+            <button type="submit" class="btn-primary">Salvar Alterações da Empresa</button>
+          </div>
+        </form>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="modalLogout" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Deseja realmente sair?</h3>
+      <div class="modal-actions">
+        <button onclick="fecharModalLogout()" class="btn-outline">Cancelar</button>
+        <button onclick="confirmarLogout()" class="btn-primary">Sim, Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

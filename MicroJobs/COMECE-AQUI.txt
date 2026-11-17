@@ -1,0 +1,19 @@
+MICROJOBS — COMO TESTAR NO XAMPP (passo a passo)
+================================================
+
+1. Coloque esta pasta em C:\xampp\htdocs\  (pode ficar como C:\xampp\htdocs\MicroJobs\).
+2. No XAMPP Control Panel, clique em Start em Apache E em MySQL (os dois ficam verdes).
+3. Abra http://localhost/phpmyadmin > aba Importar > escolha MicroJobs.sql > Executar.
+   (Esse é o único arquivo de banco. Ele cria o banco microvibe_db.)
+4. Abra http://localhost/MicroJobs/index.html
+   (se a pasta estiver duplicada, use http://localhost/MicroJobs/MicroJobs/index.html)
+5. Cadastre uma conta. Em modo de teste nenhum e-mail real é enviado: o link de confirmação aparece na tela.
+6. Para testar o fluxo completo, crie DUAS contas: uma Profissional e uma Contratante (use e-mails diferentes).
+
+Sempre abra pelo endereço http://localhost/... (nunca clicando duas vezes no arquivo, que abre file:///).
+
+Se algo der erro: a mensagem agora mostra o motivo. Veja também storage/erros-email.log (e-mail)
+e C:\xampp\apache\logs\error.log (PHP).
+
+Antes de hospedar: leia LEIA-ME-EMAIL.txt (e-mail real) e LEIA-ME-BANCO.txt (banco).
+Apague do servidor os .sql e os .txt de instruções.

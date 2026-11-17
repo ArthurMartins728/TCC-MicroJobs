@@ -1,0 +1,19 @@
+# ===== TCC-MicroJobs: arquivos que NUNCA devem ir para o GitHub =====
+
+# Senhas e configuração local (SMTP, etc.)
+email-config.php
+
+# Dados pessoais e logs gerados pelo site
+storage/curriculos/
+storage/*.log
+
+# Biblioteca baixada à parte (PHPMailer): baixe de novo no servidor
+api/PHPMailer/
+
+# Arquivos do sistema e dos editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp

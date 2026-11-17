@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Nova senha — MicroJobs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-light">
+  <div class="flex-center">
+    <div class="auth-card">
+      <div class="logo text-center"><a href="index.html">Micro<span>Jobs</span></a></div>
+      <h2>Criar nova senha</h2>
+      <p id="msg" class="form-message hidden" style="margin-top:16px"></p>
+      <form class="form-auth" id="form" onsubmit="salvar(event)">
+        <div class="form-group"><label>Nova senha * <span class="api-status">(mínimo 8 caracteres)</span></label>
+          <input type="password" id="senha" minlength="8" required></div>
+        <div class="form-group"><label>Repita a nova senha *</label>
+          <input type="password" id="senha2" minlength="8" required></div>
+        <button type="submit" class="btn-primary full-width">Salvar nova senha</button>
+      </form>
+      <a id="entrar" href="login.html" class="btn-primary full-width hidden">Entrar na minha conta</a>
+      <p class="footer-auth"><a href="esqueci-senha.html">Pedir um novo link</a></p>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    const token = new URLSearchParams(location.search).get('token');
+    if (!token) mostrarMensagem('msg', 'Link inválido. Peça um novo em "Esqueci a senha".');
+    async function salvar(e) {
+      e.preventDefault();
+      const senha = document.getElementById('senha').value;
+      if (senha !== document.getElementById('senha2').value) {
+        mostrarMensagem('msg', 'As senhas não são iguais.');
+        return;
+      }
+      try {
+        await chamarApi('redefinir-senha.php', { metodo: 'POST', corpo: { token, senha } });
+        document.getElementById('form').classList.add('hidden');
+        document.getElementById('entrar').classList.remove('hidden');
+        mostrarMensagem('msg', 'Senha alterada com sucesso! Já pode entrar.', true);
+      } catch (erro) { mostrarMensagem('msg', erro.message); }
+    }
+  </script>
+</body>
+</html>

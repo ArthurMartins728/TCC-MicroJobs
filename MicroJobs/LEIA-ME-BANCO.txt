@@ -1,0 +1,48 @@
+﻿MICROJOBS — BANCO DE DADOS
+==========================
+
+1. Criar o banco
+----------------
+
+No phpMyAdmin (aba Importar, sem selecionar nenhum banco antes) ou no terminal:
+
+    mysql -u root -p < MicroJobs.sql
+
+O MicroJobs.sql é o ÚNICO arquivo do banco: cria o microvibe_db com todas as tabelas e, se o banco já existir
+em versão antiga, só acrescenta o que faltar, sem apagar dados. Pode importar quantas vezes quiser.
+Obs.: a parte de atualização exige MariaDB (o do XAMPP).
+
+2. Configurar a conexão
+-----------------------
+
+conexao.php usa por padrão host 127.0.0.1, usuário root e senha vazia (padrão XAMPP/WAMP).
+Para mudar, defina as variáveis de ambiente:
+
+- MICROVIBE_DB_HOST
+- MICROVIBE_DB_PORT (padrão 3306)
+- MICROVIBE_DB_NAME
+- MICROVIBE_DB_USER
+- MICROVIBE_DB_PASS
+
+3. Rodar o site
+---------------
+
+Coloque a pasta em htdocs (XAMPP) e acesse http://localhost/MicroJobs/, ou rode direto:
+
+    php -S localhost:8080 -t .
+
+Importante: abra sempre pelo servidor (http://...), nunca com file://, senão o PHP não executa.
+
+4. O que ficou no banco
+-----------------------
+
+Cadastro, login/logout, sessão, perfil, publicação e exclusão de vagas, busca de vagas,
+candidaturas e lista de candidatos agora gravam e leem do MySQL pelos endpoints em api/.
+Senhas são gravadas com password_hash() e todas as consultas usam prepared statements.
+
+5. Erro "Nenhuma conexão pôde ser feita" (2002)
+----------------------------------------------
+
+O MySQL não está ligado. Abra o XAMPP Control Panel e clique em Start no módulo MySQL.
+Se a porta 3306 estiver ocupada, mude a porta do MySQL no XAMPP e defina MICROVIBE_DB_PORT
+(ou edite $port em conexao.php).

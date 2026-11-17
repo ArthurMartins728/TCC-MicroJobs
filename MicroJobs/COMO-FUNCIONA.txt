@@ -1,0 +1,90 @@
+﻿MAPA DO PROJETO MICROJOBS
+=========================
+
+Um site tem 3 partes que conversam entre si. Para mexer, basta saber em qual delas está o que você quer mudar.
+
+    Navegador (o que a pessoa vê)        Servidor (PHP)               Banco (MySQL)
+      páginas .html + styles.css   ──►     pasta api/         ──►      microvibe_db
+      app.js (liga os botões)              (regras e segurança)
+
+1. Páginas (o que a pessoa vê)
+------------------------------
+  - index.html
+      -> Home, com a escolha Profissional / Contratante
+  - vagas.html
+      -> Lista pública de vagas, com filtros
+  - login.html, cadastro.html
+      -> Entrar e criar conta
+  - esqueci-senha.html, redefinir-senha.html
+      -> Recuperar a senha por e-mail
+  - verificar-email.html
+      -> Confirmar o e-mail da conta
+  - dashboard-profissional.html, dashboard-empresa.html
+      -> Painéis depois do login
+  - termos.html, privacidade.html
+      -> Textos legais (preencher os campos entre colchetes)
+
+2. Estilo e comportamento
+-------------------------
+- styles.css — todo o visual. As cores ficam no começo do arquivo (bloco :root): trocando ali, o site inteiro muda.
+- app.js — liga botões, formulários e a API. Tem um sumário no topo; procure o título da parte com Ctrl+F.
+- favicon.svg — o ícone da aba do navegador.
+
+3. Servidor (pasta api/)
+--------------------------
+Arquivos que começam com _ são ferramentas usadas pelos outros.
+- api/_bootstrap.php — Infraestrutura comum a todos os endpoints da API do MicroJobs.
+- api/_email.php — Envio de e-mail e geração do link de confirmação.
+- api/_validacao.php — Validação de CPF e CNPJ pelos dígitos verificadores (módulo 11).
+- api/cadastro.php — Cria uma conta (profissional ou empresa) e já autentica o usuário.
+- api/candidaturas.php — Candidaturas.
+- api/denuncias.php — Denuncia uma vaga.   POST {"vaga_id": 1, "motivo": "...", "descricao": "..."}
+- api/esqueci-senha.php — Pede o link de recuperação de senha.   POST {"email": "..."}
+- api/login.php — Autentica o usuário e inicia a sessão.
+- api/logout.php — Encerra a sessão do usuário.
+- api/perfil.php — Atualiza os dados de perfil do usuário logado.
+- api/redefinir-senha.php — Define a nova senha a partir do token enviado por e-mail.   POST {"token": "...", "senha": "..."}
+- api/reenviar-verificacao.php — Reenvia o e-mail de confirmação.   POST {"email": "..."}
+- api/sessao.php — Retorna o usuário autenticado na sessão atual (ou null).
+- api/vagas.php — Lista, publica e remove vagas.
+- api/verificar.php — Confirma o e-mail a partir do token enviado por e-mail.   POST {"token": "..."}
+
+4. Banco de dados e configuração
+--------------------------------
+- MicroJobs.sql — arquivo único do banco: cria do zero ou atualiza um banco antigo (pode rodar de novo sem problema).
+- conexao.php — usuário e senha do MySQL. email-config.php — envio de e-mail (modo teste ou SMTP real).
+- LEIA-ME-BANCO.txt, LEIA-ME-EMAIL.txt — passo a passo de instalação.
+
+Onde mudar as coisas mais comuns
+--------------------------------
+  - Cores do site
+      -> styles.css, bloco :root no começo
+  - Textos da home
+      -> index.html
+  - Nome do site
+      -> procurar "MicroJobs" nos arquivos .html, api/_email.php e email-config.php
+  - Limite de vagas de conta nova
+      -> api/vagas.php (procure "no máximo 2 vagas")
+  - Quantas senhas erradas bloqueiam o login
+      -> api/login.php (procure "Bloqueio de força bruta")
+  - Quantas denúncias suspendem uma vaga
+      -> api/denuncias.php (procure >= 3)
+  - Validade dos links de e-mail
+      -> api/_email.php (24 horas na confirmação, 1 hora na senha)
+
+Como as coisas acontecem (exemplo: publicar uma vaga)
+-----------------------------------------------------
+1. A empresa preenche o formulário em dashboard-empresa.html.
+2. app.js (parte "publicarNovaVaga") envia os dados para api/vagas.php.
+3. O PHP confere se a pessoa está logada, valida os campos e grava no banco.
+4. A vaga aparece em vagas.html, que pede a lista para o mesmo api/vagas.php.
+
+COMO FUNCIONA A CONTRATACAO
+---------------------------
+1. O profissional clica em Candidatar-se, le o aviso de privacidade, escreve (se quiser) uma mensagem curta e confirma.
+2. O contratante abre a aba Candidatos. A lista mostra nome, area, cidade e andamento, MAS NAO mostra telefone nem e-mail.
+3. Ao tocar em Ver perfil, o contato e liberado, a candidatura vira "Vista" e o candidato percebe que alguem olhou.
+4. No perfil o contratante pode: chamar no WhatsApp (mensagem pronta), ligar, abrir o curriculo em PDF (se existir) e mudar o andamento.
+5. A cada mudanca de andamento o candidato recebe um e-mail e ve o status em Minhas candidaturas.
+
+Arquivos desta parte: api/candidaturas.php (candidatura, ver perfil, andamento), api/curriculo.php (PDF opcional, guardado em storage/curriculos, que e uma pasta bloqueada ao acesso direto) e, no app.js, a parte "CONTRATACAO".

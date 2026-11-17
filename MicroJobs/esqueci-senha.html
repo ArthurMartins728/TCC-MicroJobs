@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Esqueci a senha — MicroJobs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-light">
+  <div class="flex-center">
+    <div class="auth-card">
+      <div class="logo text-center"><a href="index.html">Micro<span>Jobs</span></a></div>
+      <h2>Esqueci a senha</h2>
+      <p class="subtitle text-center">Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.</p>
+      <p id="msg" class="form-message hidden" style="margin-top:16px"></p>
+      <p id="devbox" class="form-message hidden"></p>
+      <form class="form-auth" onsubmit="enviar(event)">
+        <div class="form-group"><label>E-mail *</label>
+          <input type="email" id="email" placeholder="seuemail@email.com" required></div>
+        <button type="submit" class="btn-primary full-width">Enviar link</button>
+      </form>
+      <p class="footer-auth"><a href="login.html">← Voltar para o login</a></p>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    async function enviar(e) {
+      e.preventDefault();
+      try {
+        const r = await chamarApi('esqueci-senha.php', { metodo: 'POST', corpo: { email: document.getElementById('email').value } });
+        mostrarMensagem('msg', r.mensagem, true);
+        if (r.link_dev) {
+          const box = document.getElementById('devbox');
+          box.innerHTML = 'Modo de teste: nenhum e-mail real foi enviado. <a href="' + escapeHTML(r.link_dev) + '"><b>Criar nova senha</b></a>';
+          box.classList.remove('hidden');
+        }
+      } catch (erro) { mostrarMensagem('msg', erro.message); }
+    }
+  </script>
+</body>
+</html>

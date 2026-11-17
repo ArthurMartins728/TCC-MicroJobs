@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Confirmar e-mail — MicroJobs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-light">
+  <div class="flex-center">
+    <div class="auth-card text-center">
+      <div class="logo text-center"><a href="index.html">Micro<span>Jobs</span></a></div>
+      <h2 id="titulo">Confirmando...</h2>
+      <p id="texto" class="subtitle"></p>
+      <p id="devbox" class="form-message hidden"></p>
+      <p id="erroenvio" class="form-message hidden"></p>
+      <div id="reenvio" class="hidden" style="margin-top:20px">
+        <div class="form-group"><input type="email" id="emailReenvio" placeholder="Seu e-mail" aria-label="E-mail"></div>
+        <button class="btn-outline full-width" onclick="reenviar()">Reenviar e-mail de confirmação</button>
+        <p id="msgReenvio" class="form-message hidden" style="margin-top:12px"></p>
+      </div>
+      <a id="entrar" href="login.html" class="btn-primary full-width hidden">Entrar na minha conta</a>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const $ = id => document.getElementById(id);
+    const mostrar = (t, txt, { entrar = false, reenvio = false } = {}) => {
+      $('titulo').textContent = t;
+      $('texto').innerHTML = txt;
+      $('entrar').classList.toggle('hidden', !entrar);
+      $('reenvio').classList.toggle('hidden', !reenvio);
+    };
+    function mostrarLinkDev(link) {
+      if (!link) return;
+      $('devbox').innerHTML = 'Modo de teste: nenhum e-mail real foi enviado. <a href="' + escapeHTML(link) + '"><b>Confirmar agora</b></a>';
+      $('devbox').classList.remove('hidden');
+    }
+    function mostrarErroEnvio(msg) {
+      if (!msg) return;
+      $('erroenvio').textContent = 'Não foi possível enviar o e-mail: ' + msg;
+      $('erroenvio').classList.remove('hidden');
+    }
+    async function reenviar() {
+      try {
+        const r = await chamarApi('reenviar-verificacao.php', { metodo: 'POST', corpo: { email: $('emailReenvio').value } });
+        mostrarMensagem('msgReenvio', r.mensagem, true);
+        mostrarLinkDev(r.link_dev);
+        if (r.email_enviado === false) mostrarErroEnvio(r.email_erro || 'verifique a configuração de e-mail do servidor.');
+      } catch (e) { mostrarMensagem('msgReenvio', e.message); }
+    }
+    (async () => {
+      const token = params.get('token');
+      const email = params.get('email') || '';
+      $('emailReenvio').value = email;
+      if (token) {
+        try {
+          await chamarApi('verificar.php', { metodo: 'POST', corpo: { token } });
+          mostrar('E-mail confirmado ✓', 'Sua conta está ativa. Já pode entrar.', { entrar: true });
+        } catch (e) {
+          mostrar('Não foi possível confirmar', escapeHTML(e.message), { reenvio: true });
+        }
+      } else {
+        mostrar('Confira seu e-mail', 'Enviamos um link de confirmação para <b>' + escapeHTML(email) + '</b>. Clique nele para ativar sua conta. Olhe também a caixa de spam.', { reenvio: true });
+        mostrarLinkDev(sessionStorage.getItem('mvLinkDev'));
+        mostrarErroEnvio(sessionStorage.getItem('mvEmailErro'));
+      }
+    })();
+  </script>
+</body>
+</html>

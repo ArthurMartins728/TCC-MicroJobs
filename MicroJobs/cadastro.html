@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Cadastrar - MicroJobs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-light flex-center">
+  <div class="auth-card wide">
+    <div class="logo text-center"><a href="index.html" style="text-decoration:none; color:inherit;">Micro<span>Jobs</span></a></div>
+    <h2>Criar nova conta</h2>
+    <p class="subtitle text-center" style="margin-bottom:10px;">Selecione o tipo de conta que deseja cadastrar</p>
+
+    <div class="profile-tabs">
+      <button type="button" class="tab-btn active" id="tabProfissional" onclick="selectProfile('profissional')">
+        👤 Profissional
+      </button>
+      <button type="button" class="tab-btn" id="tabEmpresa" onclick="selectProfile('empresa')">
+        🏢 Contratante
+      </button>
+    </div>
+
+    <p id="cadastroMensagem" class="form-message hidden"></p>
+
+    <form class="form-grid" id="formCadastro" onsubmit="realizarCadastro(event)">
+      
+      <!-- CAMPOS PROFISSIONAL -->
+      <div id="fieldsProfissional" class="full-span form-grid">
+        <div class="form-group full-span">
+          <label>Nome Completo *</label>
+          <input type="text" name="nome_completo" placeholder="Ex: Digite seu nome completo" required>
+        </div>
+        <div class="form-group">
+          <label>CPF * <span id="cpfStatus" class="api-status"></span></label>
+          <input type="text" name="cpf" id="cpfInput" placeholder="000.000.000-00" required inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label>Área de Atuação *</label>
+          <input type="text" name="area_atuacao" placeholder="Ex: Atendimento / Vendas / TI" required>
+        </div>
+        <div class="form-group full-span">
+          <label>Resumo de Experiência / Mini Currículo</label>
+          <textarea name="resumo" rows="3" placeholder="Descreva brevemente suas principais habilidades..."></textarea>
+        </div>
+        <p class="subtitle full-span">Você poderá completar o perfil e enviar um currículo em PDF (opcional) depois de entrar.</p>
+      </div>
+
+      <!-- CAMPOS EMPRESA -->
+      <div id="fieldsEmpresa" class="full-span form-grid hidden">
+        <div class="form-group full-span upload-box">
+          <div>
+            <strong>Logo da empresa</strong>
+            <small style="display:block; color:#64748b;">PNG ou JPG, até 5MB</small>
+          </div>
+          <button type="button" class="btn-outline">Enviar logo</button>
+        </div>
+
+        <div class="form-group full-span">
+          <label>Você tem CNPJ? *</label>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label class="opcao-radio"><input type="radio" name="tem_cnpj" value="1" checked onchange="alternarTemCnpj()"> Sim, tenho CNPJ (MEI, ME ou empresa)</label>
+            <label class="opcao-radio"><input type="radio" name="tem_cnpj" value="0" onchange="alternarTemCnpj()"> Não, vou contratar como pessoa física</label>
+          </div>
+          <small id="avisoCnpj" class="subtitle"></small>
+        </div>
+
+        <div id="blocoCnpj" class="full-span form-grid" style="margin:0;">
+        <div class="form-group">
+          <label>CNPJ * <span id="cnpjLoading" class="api-status"></span></label>
+          <input type="text" name="cnpj" id="cnpjInput" placeholder="00.000.000/0001-00" onblur="consultarCNPJ()">
+        </div>
+        <div class="form-group">
+          <label>Razão Social *</label>
+          <input type="text" name="razao_social" id="razaoSocialInput" placeholder="Ex: Nome Jurídico da Empresa">
+        </div>
+        </div>
+        <div class="form-group">
+          <label><span id="rotuloNome">Nome Fantasia</span> *</label>
+          <input type="text" name="nome_fantasia" id="nomeFantasiaInput" placeholder="Ex: Nome Comercial">
+        </div>
+        <div class="form-group">
+          <label>Segmento *</label>
+          <input type="text" name="segmento" id="segmentoInput" placeholder="Ex: Alimentação / Varejo / Tecnologia">
+        </div>
+      </div>
+
+      <!-- CONTATO -->
+      <div class="form-group">
+        <label>Telefone / WhatsApp *</label>
+        <input type="text" name="telefone" id="telefoneInput" placeholder="(11) 99999-9999" required inputmode="tel" autocomplete="tel">
+      </div>
+      <div class="form-group">
+        <label>E-mail *</label>
+        <input type="email" name="email" placeholder="seuemail@dominio.com" required autocomplete="email">
+      </div>
+
+      <!-- ENDEREÇO DETALHADO -->
+      <div class="form-group">
+        <label>CEP * <span id="cepLoading" class="api-status"></span></label>
+        <input type="text" name="cep" id="cepInput" placeholder="00000-000" onblur="consultarCEP()" required inputmode="numeric" autocomplete="postal-code">
+      </div>
+      <div class="form-group">
+        <label>Rua / Logradouro</label>
+        <input type="text" name="rua" id="ruaInput" placeholder="Ex: Rua / Avenida" autocomplete="address-line1">
+      </div>
+      <div class="form-group">
+        <label>Número / Complemento</label>
+        <input type="text" name="numero_complemento" id="numeroInput" placeholder="Ex: 123, Bloco A">
+      </div>
+      <div class="form-group">
+        <label>Bairro</label>
+        <input type="text" name="bairro" id="bairroInput" placeholder="Ex: Nome do Bairro">
+      </div>
+      <div class="form-group">
+        <label>Cidade</label>
+        <input type="text" name="cidade" id="cidadeInput" placeholder="Ex: São Paulo" required autocomplete="address-level2">
+      </div>
+      <div class="form-group">
+        <label>Estado (UF)</label>
+        <input type="text" name="uf" id="ufInput" placeholder="UF" maxlength="2" required autocomplete="address-level1">
+      </div>
+
+      <div class="form-group full-span">
+        <label>Senha *</label>
+        <input type="password" name="senha" placeholder="Mínimo 8 caracteres" minlength="8" required autocomplete="new-password">
+      </div>
+
+      <label class="opcao-aceite full-span"><input type="checkbox" name="aceite_termos" value="1" required> Li e aceito os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</label>
+
+      <div class="form-actions full-span">
+        <a href="login.html" class="btn-outline">Já tenho conta</a>
+        <button type="submit" class="btn-primary" id="btnCadastro">Criar conta de Profissional ✓</button>
+      </div>
+    </form>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

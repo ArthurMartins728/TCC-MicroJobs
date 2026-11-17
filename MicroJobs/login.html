@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Entrar - MicroJobs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-light flex-center">
+  <div class="auth-card">
+    <div class="logo text-center"><a href="index.html" style="text-decoration:none; color:inherit;">Micro<span>Jobs</span></a></div>
+    <h2>Entrar na conta</h2>
+    <p class="subtitle text-center">Selecione seu perfil para continuar</p>
+
+    <div class="profile-tabs">
+      <button type="button" class="tab-btn active" id="tabProfissional" onclick="selectProfile('profissional')">
+        👤 Profissional
+      </button>
+      <button type="button" class="tab-btn" id="tabEmpresa" onclick="selectProfile('empresa')">
+        🏢 Contratante
+      </button>
+    </div>
+
+    <p id="loginMensagem" class="form-message hidden"></p>
+
+    <form class="form-auth" id="formLogin" onsubmit="fazerLogin(event)">
+      <div class="form-group">
+        <label>E-mail *</label>
+        <input type="email" name="email" placeholder="seuemail@email.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Senha *</label>
+        <input type="password" name="senha" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <div class="form-extra">
+        <label><input type="checkbox"> Lembrar acesso</label>
+        <a href="esqueci-senha.html">Esqueci a senha</a>
+      </div>
+      <button type="submit" class="btn-primary full-width" id="btnLogin">Entrar como Profissional</button>
+    </form>
+
+    <p class="footer-auth">
+      Não tem conta? <a href="cadastro.html">Criar conta gratuita</a>
+    </p>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
