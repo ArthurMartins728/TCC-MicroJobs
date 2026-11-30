@@ -36,6 +36,32 @@ function responder(array $dados, int $status = 200): void
     exit;
 }
 
+// Responde ao navegador AGORA e só depois faz a tarefa lenta (ex.: enviar e-mail).
+function responderEDepois(array $dados, callable $depois): void
+{
+    session_write_close();
+    ignore_user_abort(true);
+    set_time_limit(60);
+    $corpo = json_encode(['ok' => true] + $dados, JSON_UNESCAPED_UNICODE);
+    http_response_code(200);
+    header('Content-Length: ' . strlen($corpo));
+    header('Connection: close');
+    echo $corpo;
+    while (ob_get_level() > 0) {
+        ob_end_flush();
+    }
+    flush();
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
+    try {
+        $depois();
+    } catch (Throwable $e) {
+        error_log('MicroJobs (tarefa em segundo plano): ' . $e->getMessage());
+    }
+    exit;
+}
+
 function sucesso(array $dados = []): void
 {
     responder(['ok' => true] + $dados);

@@ -162,7 +162,7 @@ footer a { color: var(--ink-2); text-decoration: underline; text-underline-offse
 .job-details b { color: var(--ink); }
 
 /* Dashboard */
-.dashboard-layout { display: grid; grid-template-columns: 240px 1fr; gap: 30px; }
+.dashboard-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 30px; }
 .sidebar h3 { font-size: 12px; text-transform: uppercase; color: var(--brand); letter-spacing: .8px; margin-bottom: 10px; font-weight: 800; }
 .sidebar ul { list-style: none; }
 .sidebar li { margin-bottom: 4px; }
@@ -183,7 +183,7 @@ footer a { color: var(--ink-2); text-decoration: underline; text-underline-offse
 
 /* Responsivo */
 @media (max-width: 900px) {
-  .dashboard-layout { grid-template-columns: 1fr; gap: 20px; }
+  .dashboard-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .sidebar { background: #fff; padding: 14px; border-radius: var(--radius); border: 1px solid var(--line); }
   .sidebar ul { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
   .sidebar li { white-space: nowrap; margin: 0; flex-shrink: 0; }
@@ -193,11 +193,11 @@ footer a { color: var(--ink-2); text-decoration: underline; text-underline-offse
   .hero { padding: 40px 16px 52px; }
   .hero p { font-size: 15px; }
     .section-header { flex-direction: column; align-items: flex-start; }
-  .jobs-grid { grid-template-columns: 1fr; }
+  .jobs-grid { grid-template-columns: minmax(0, 1fr); }
   .job-footer { flex-direction: column; align-items: stretch; }
   .job-footer button, .job-footer a { width: 100%; }
   .job-actions > * { flex: 1; }
-  .form-grid, #fieldsProfissional, #fieldsEmpresa { grid-template-columns: 1fr; }
+  .form-grid, #fieldsProfissional, #fieldsEmpresa { grid-template-columns: minmax(0, 1fr); }
   .full-span { grid-column: span 1; }
   .auth-card { padding: 24px 16px; }
   .form-actions { flex-direction: column-reverse; }
@@ -273,3 +273,8 @@ html { -webkit-text-size-adjust: 100%; }
 .perfil-linha b { color: var(--ink); }
 .status-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 .status-botoes .ativo { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+/* Evita que o conteúdo estique a página além da largura da tela no celular */
+.sidebar, .main-content, .upload-box > * { min-width: 0; }
+input[type="file"] { max-width: 100%; }
+img, video, table { max-width: 100%; }

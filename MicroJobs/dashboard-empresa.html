@@ -95,6 +95,21 @@
 
       <div id="viewCandidatos" class="dash-section hidden">
         <h2>Candidatos Inscritos</h2>
+        <p class="subtitle">Escolha uma vaga para ver só os candidatos dela, ou veja todos agrupados por vaga.</p>
+        <div class="filtros-vagas">
+          <select id="filtroVagaCandidatos" aria-label="Filtrar por vaga" onchange="renderizarCandidatos()">
+            <option value="">Todas as vagas</option>
+          </select>
+          <select id="filtroStatusCandidatos" aria-label="Filtrar por andamento" onchange="renderizarCandidatos()">
+            <option value="">Todos os andamentos</option>
+            <option value="Enviada">Enviada (nova)</option>
+            <option value="Vista">Vista</option>
+            <option value="Em análise">Em análise</option>
+            <option value="Entrevista">Entrevista</option>
+            <option value="Contratado">Contratado</option>
+            <option value="Não selecionado">Não selecionado</option>
+          </select>
+        </div>
         <div id="empCandidatosList" style="margin-top:20px;"></div>
       </div>
 
@@ -104,13 +119,6 @@
         
         <p id="perfilMensagem" class="form-message hidden"></p>
         <form class="form-auth form-grid" id="formPerfilEmpresa" style="margin-top:20px;" onsubmit="salvarPerfil(event)">
-          <div class="form-group full-span profile-photo-uploader">
-            <img id="empLogo" src="https://via.placeholder.com/100?text=LOGO" class="avatar-preview" alt="Logo Empresa">
-            <div>
-              <label>Logotipo da Empresa</label>
-              <input type="file" accept="image/*" onchange="previewFoto(this, 'empLogo')">
-            </div>
-          </div>
 
           <div id="blocoCnpjPerfil" style="display:contents">
           <div class="form-group">

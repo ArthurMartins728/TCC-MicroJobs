@@ -452,19 +452,6 @@ function aplicarMascaras() {
   });
 }
 
-// --- PREVIEW DE IMAGEM ---
-function previewFoto(inputEl, targetImgId) {
-  const file = inputEl.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = document.getElementById(targetImgId);
-      if (img) img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-}
-
 // --- RENDERIZAÇÃO DE VAGAS ---
 function criarCardHTML(vaga, tipo) {
   const tituloEsc = escapeHTML(vaga.titulo);
@@ -581,30 +568,100 @@ async function carregarVagasDaEmpresa() {
   }
 }
 
+let candidatosEmpresa = [];
+
+function cardCandidato(c) {
+  return `
+    <div class="job-card">
+      <div class="job-header">
+        <div class="company-logo">${escapeHTML(c.nome_completo.substring(0, 2).toUpperCase())}</div>
+        <div><h3>${escapeHTML(c.nome_completo)}</h3><p>${escapeHTML(c.area_atuacao)}</p></div>
+      </div>
+      <div class="job-tags">
+        <span>📍 ${escapeHTML(c.cidade)}/${escapeHTML(c.uf)}</span>
+        ${c.escolaridade ? `<span>🎓 ${escapeHTML(c.escolaridade)}</span>` : ''}
+      </div>
+      <div class="job-footer">
+        <div>${chipStatus(c.status, true)}<small>Inscrito em ${escapeHTML(formatarData(c.data_candidatura))}</small></div>
+        <button class="btn-primary" onclick="verPerfilCandidato(${Number(c.id)})">Ver perfil</button>
+      </div>
+    </div>`;
+}
+
+// Nome da vaga; se duas vagas têm o mesmo título, acrescenta o número para diferenciar.
+function rotuloVaga(id, titulo, titulosRepetidos) {
+  return titulosRepetidos.has(titulo) ? `${titulo} (nº ${id})` : titulo;
+}
+
+function titulosRepetidosDosCandidatos() {
+  const porTitulo = new Map();
+  candidatosEmpresa.forEach(c => {
+    const ids = porTitulo.get(c.titulo) || new Set();
+    ids.add(Number(c.vaga_id));
+    porTitulo.set(c.titulo, ids);
+  });
+  return new Set([...porTitulo.entries()].filter(([, ids]) => ids.size > 1).map(([titulo]) => titulo));
+}
+
+function montarFiltroDeVagas() {
+  const sel = document.getElementById('filtroVagaCandidatos');
+  if (!sel) return;
+  const atual = sel.value;
+  const repetidos = titulosRepetidosDosCandidatos();
+  const vagas = new Map();
+  candidatosEmpresa.forEach(c => {
+    const id = Number(c.vaga_id);
+    const v = vagas.get(id) || { titulo: c.titulo, total: 0 };
+    v.total++;
+    vagas.set(id, v);
+  });
+  sel.innerHTML = '<option value="">Todas as vagas</option>' + [...vagas.entries()].map(([id, v]) =>
+    `<option value="${id}">${escapeHTML(rotuloVaga(id, v.titulo, repetidos))} — ${v.total}</option>`).join('');
+  sel.value = vagas.has(Number(atual)) ? atual : '';
+}
+
+function renderizarCandidatos() {
+  const container = document.getElementById('empCandidatosList');
+  if (!container) return;
+  const vagaSel = document.getElementById('filtroVagaCandidatos')?.value || '';
+  const statusSel = document.getElementById('filtroStatusCandidatos')?.value || '';
+
+  if (!candidatosEmpresa.length) {
+    container.innerHTML = estadoVazio('👥', 'Nenhum candidato inscrito até o momento');
+    return;
+  }
+  const lista = candidatosEmpresa.filter(c =>
+    (!vagaSel || String(c.vaga_id) === vagaSel) && (!statusSel || c.status === statusSel));
+  if (!lista.length) {
+    container.innerHTML = estadoVazio('🔎', 'Nenhum candidato com esse filtro', 'Troque a vaga ou o andamento.');
+    return;
+  }
+
+  // Agrupa por vaga, mantendo a ordem em que aparecem (mais recentes primeiro).
+  const repetidos = titulosRepetidosDosCandidatos();
+  const grupos = new Map();
+  lista.forEach(c => {
+    const id = Number(c.vaga_id);
+    if (!grupos.has(id)) grupos.set(id, { titulo: c.titulo, itens: [] });
+    grupos.get(id).itens.push(c);
+  });
+  container.innerHTML = [...grupos.entries()].map(([id, g]) => `
+    <section style="margin-bottom:28px;">
+      <h3 style="margin-bottom:12px;">📌 ${escapeHTML(rotuloVaga(id, g.titulo, repetidos))}
+        <small style="color:var(--ink-3);font-weight:600;">· ${g.itens.length} candidato${g.itens.length === 1 ? '' : 's'}</small></h3>
+      <div class="jobs-grid">${g.itens.map(cardCandidato).join('')}</div>
+    </section>`).join('');
+}
+
 async function carregarCandidatosDaEmpresa() {
   const container = document.getElementById('empCandidatosList');
   if (!container) return;
 
   try {
     const { candidatos } = await chamarApi('candidaturas.php');
-    container.innerHTML = candidatos.length
-      ? candidatos.map(c => `
-        <div class="job-card">
-          <div class="job-header">
-            <div class="company-logo">${escapeHTML(c.nome_completo.substring(0, 2).toUpperCase())}</div>
-            <div><h3>${escapeHTML(c.nome_completo)}</h3><p>${escapeHTML(c.area_atuacao)}</p></div>
-          </div>
-          <div class="job-tags">
-            <span>📌 ${escapeHTML(c.titulo)}</span>
-            <span>📍 ${escapeHTML(c.cidade)}/${escapeHTML(c.uf)}</span>
-            ${c.escolaridade ? `<span>🎓 ${escapeHTML(c.escolaridade)}</span>` : ''}
-          </div>
-          <div class="job-footer">
-            <div>${chipStatus(c.status, true)}<small>Inscrito em ${escapeHTML(formatarData(c.data_candidatura))}</small></div>
-            <button class="btn-primary" onclick="verPerfilCandidato(${Number(c.id)})">Ver perfil</button>
-          </div>
-        </div>`).join('')
-      : estadoVazio('👥', 'Nenhum candidato inscrito até o momento');
+    candidatosEmpresa = candidatos;
+    montarFiltroDeVagas();
+    renderizarCandidatos();
   } catch (erro) {
     container.innerHTML = estadoVazio('⚠️', 'Não foi possível carregar os candidatos', erro.message);
   }
@@ -1004,8 +1061,6 @@ async function verPerfilCandidato(id) {
     <p class="subtitle">${escapeHTML(c.area_atuacao)} · ${escapeHTML(c.cidade)}/${escapeHTML(c.uf)} · vaga: ${escapeHTML(c.titulo)}</p>
     <div class="perfil-contato">
       ${fone ? `<a class="btn-primary" target="_blank" rel="noopener" href="https://wa.me/${foneIntl}?text=${encodeURIComponent(texto)}">Chamar no WhatsApp</a>` : ''}
-      ${fone ? `<a class="btn-outline" href="tel:+${foneIntl}">Ligar</a>` : ''}
-      <a class="btn-outline" href="mailto:${escapeHTML(c.email)}">E-mail</a>
     </div>
     <p class="subtitle">📞 ${escapeHTML(c.telefone)} · ✉️ ${escapeHTML(c.email)}</p>
     ${linha('Mensagem para esta vaga', c.mensagem)}
@@ -1026,12 +1081,16 @@ async function verPerfilCandidato(id) {
 
   modal.querySelectorAll('[data-status]').forEach(botao => {
     botao.onclick = async () => {
+      const botoes = modal.querySelectorAll('[data-status]');
+      botoes.forEach(b => { b.disabled = true; });
       try {
         await chamarApi('candidaturas.php', { metodo: 'POST', corpo: { acao: 'status', id, status: botao.dataset.status } });
-        modal.querySelectorAll('[data-status]').forEach(b => b.classList.toggle('ativo', b === botao));
+        botoes.forEach(b => b.classList.toggle('ativo', b === botao));
         carregarCandidatosDaEmpresa();
       } catch (erro) {
         alert(erro.message);
+      } finally {
+        botoes.forEach(b => { b.disabled = false; });
       }
     };
   });

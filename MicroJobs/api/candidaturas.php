@@ -124,7 +124,13 @@ if ($metodo === 'POST') {
         if ($candidato['status'] !== $novo) {
             $pdo->prepare('UPDATE candidaturas SET status = ?, atualizado_em = NOW(), visto_em = COALESCE(visto_em, NOW()) WHERE id = ?')
                 ->execute([$novo, $id]);
-            avisarCandidato($candidato['email'], $candidato['nome_completo'], $candidato['titulo'], (string) $usuario['nome'], $novo);
+            $emailCandidato = $candidato['email'];
+            $nomeCandidato = $candidato['nome_completo'];
+            $tituloVaga = $candidato['titulo'];
+            $nomeEmpresa = (string) $usuario['nome'];
+            responderEDepois(['status' => $novo], function () use ($emailCandidato, $nomeCandidato, $tituloVaga, $nomeEmpresa, $novo) {
+                avisarCandidato($emailCandidato, $nomeCandidato, $tituloVaga, $nomeEmpresa, $novo);
+            });
         }
         sucesso(['status' => $novo]);
     }
