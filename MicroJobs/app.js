@@ -1131,3 +1131,29 @@ async function removerCurriculo() {
     alert(erro.message);
   }
 }
+
+// --- VER / OCULTAR SENHA ---
+// Coloca um botão "Mostrar" ao lado de todo campo de senha (login, cadastro e redefinir senha).
+function adicionarBotaoVerSenha() {
+  document.querySelectorAll('input[type="password"]').forEach((input) => {
+    if (input.parentElement.classList.contains('campo-senha')) return;
+    const caixa = document.createElement('div');
+    caixa.className = 'campo-senha';
+    input.parentNode.insertBefore(caixa, input);
+    caixa.appendChild(input);
+
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'ver-senha';
+    botao.textContent = 'Mostrar';
+    botao.setAttribute('aria-label', 'Mostrar senha');
+    botao.addEventListener('click', () => {
+      const mostrar = input.type === 'password';
+      input.type = mostrar ? 'text' : 'password';
+      botao.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+      botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    });
+    caixa.appendChild(botao);
+  });
+}
+document.addEventListener('DOMContentLoaded', adicionarBotaoVerSenha);

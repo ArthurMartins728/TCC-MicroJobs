@@ -278,3 +278,9 @@ html { -webkit-text-size-adjust: 100%; }
 .sidebar, .main-content, .upload-box > * { min-width: 0; }
 input[type="file"] { max-width: 100%; }
 img, video, table { max-width: 100%; }
+
+/* Botão ver/ocultar senha */
+.campo-senha { position: relative; width: 100%; }
+.campo-senha input { padding-right: 88px; }
+.ver-senha { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--brand); font-weight: 700; font-size: 13px; padding: 8px 10px; cursor: pointer; border-radius: 8px; }
+.ver-senha:hover { background: var(--brand-soft); }
